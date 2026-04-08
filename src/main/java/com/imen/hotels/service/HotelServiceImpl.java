@@ -1,17 +1,84 @@
 package com.imen.hotels.service;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
+
 import com.imen.hotels.entities.Hotel;
 import com.imen.hotels.entities.TypeHotel;
 import com.imen.hotels.repos.HotelRepository;
 import com.imen.hotels.repos.TypeHotelRepository;
 
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
+import com.imen.hotels.dto.HotelDTO;
+import java.util.stream.Collectors;
+
 @Service
 public class HotelServiceImpl implements HotelService {
+	
+	@Autowired
+	ModelMapper modelMapper;
+	@Override
+	public HotelDTO convertEntityToDto(Hotel hotel) {
+	// LOOSE strategy → ModelMapper essaie de mapper les propriétés imbriquées
+	// Ex : hotel.typeHotel.nomType → dto.nomType
+	// Avec STANDARD (défaut), ce mapping de niveau 2 n'est pas trouvé
+	modelMapper.getConfiguration()
+	.setMatchingStrategy(MatchingStrategies.LOOSE);
+	// ModelMapper copie automatiquement les champs de même nom :
+	// hotel.idHotel → dto.idHotel
+	// hotel.nomHotel → dto.nomHotel
+	// hotel.ville → dto.ville etc.
+	HotelDTO dto = modelMapper.map(hotel, HotelDTO.class);
+	// Mapping manuel pour nomType (au cas où LOOSE ne suffit pas)
+	if (hotel.getTypeHotel() != null) {
+	dto.setNomType(hotel.getTypeHotel().getNomType());
+	}
+	return dto;
+	}
+	@Override
+	public Hotel convertDtoToEntity(HotelDTO hotelDTO) {
+	// Convertit le DTO en entité Hotel
+	// nomType est ignoré : Hotel n'a pas de champ nomType
+	return modelMapper.map(hotelDTO, Hotel.class);
+	}
+	@Override
+	public HotelDTO saveProduit(HotelDTO hotelDTO) {
+	// 1. Convertit DTO → Hotel
+	// 2. Sauvegarde en base (JPA génère l'ID)
+	// 3. Convertit l'entité sauvegardée → DTO et retourne
+	return convertEntityToDto(
+	hotelRepository.save(convertDtoToEntity(hotelDTO))
+	);
+	}
+	@Override
+	public HotelDTO updateHotelDto(HotelDTO hotelDTO) {
+	// save() de JPA fait UPDATE si l'ID est présent, INSERT sinon
+	return convertEntityToDto(
+	hotelRepository.save(convertDtoToEntity(hotelDTO))
+	);
+	}
+	@Override
+	public HotelDTO getHotelDto(Long id) {
+	return convertEntityToDto(hotelRepository.findById(id).get());
+	}
+	@Override
+	public List<HotelDTO> getAllHotelsDto() {
+	// .stream() → transforme la liste en flux
+	// .map(this::convertEntityToDto) → applique la conversion sur chaque élément
+	// .collect(Collectors.toList()) → rassemble en liste
+	return hotelRepository.findAll()
+	.stream()
+	.map(this::convertEntityToDto)
+	.collect(Collectors.toList());
+	}
+	
+	
+	
 	
 	@Autowired
 	TypeHotelRepository typeHotelRepository;

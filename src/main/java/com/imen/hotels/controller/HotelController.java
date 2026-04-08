@@ -1,26 +1,34 @@
 package com.imen.hotels.controller;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import jakarta.validation.Valid;
-import org.springframework.validation.BindingResult;
-import com.imen.hotels.entities.TypeHotel;
-
 
 import com.imen.hotels.entities.Hotel;
+import com.imen.hotels.entities.TypeHotel;
 import com.imen.hotels.service.HotelService;
+
+import jakarta.validation.Valid;
 
 @Controller
 public class HotelController {
 
     @Autowired
     HotelService hotelService;
+    //route d'acceuil hotels 
+    @GetMapping(value = "/")
+    public String welcome() {
+    // Retourne le fichier templates/index.html
+    return "index";
+    }
 
     @RequestMapping("/ListeHotels")
     public String listeHotels(ModelMap modelMap,

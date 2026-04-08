@@ -18,11 +18,11 @@ public class Hotel {
     private Long idHotel;
 
     @NotNull
-    @Size(min = 4 , max = 30)
+    @Size(min = 6 , max = 30)
     private String nomHotel;
 
     @NotNull
-    @Size(min = 4 , max = 20)
+    @Size(min = 6 , max = 20)
     private String ville;
 
     @NotNull

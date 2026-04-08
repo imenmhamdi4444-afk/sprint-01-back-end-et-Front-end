@@ -1,10 +1,12 @@
 package com.imen.hotels;
 
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.Page;
+
 import com.imen.hotels.entities.Hotel;
 import com.imen.hotels.entities.TypeHotel;
 import com.imen.hotels.repos.HotelRepository;
@@ -21,7 +23,7 @@ class HotelsApplicationTests {
 
     @Test
     public void testFindByNomHotel() {
-        List<Hotel> hotels = hotelRepository.findByNomHotel("Hilton Paris");
+        List<Hotel> hotels = hotelRepository.findByNomHotel("Hotel Marhaba");
         for (Hotel h : hotels) {
             System.out.println(h);
         }
@@ -63,7 +65,7 @@ class HotelsApplicationTests {
 
     @Test
     public void testFindByTypeHotelIdType() {
-        List<Hotel> hotels = hotelRepository.findByTypeHotelIdType(4L);
+        List<Hotel> hotels = hotelRepository.findByTypeHotelIdType(2L);
         for (Hotel h : hotels) {
             System.out.println(h);
         }

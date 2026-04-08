@@ -1,69 +1,84 @@
 package com.imen.hotels;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 
-import com.imen.hotels.entities.Hotel;
-import com.imen.hotels.entities.TypeHotel;
-import com.imen.hotels.repos.TypeHotelRepository;
 import com.imen.hotels.service.HotelService;
+import com.imen.hotels.service.UserService;
+
+
+
+
 
 @SpringBootApplication
 public class HotelsApplication implements CommandLineRunner {
+	
+	@Autowired
+	private HotelService hotelService;
+	
+	@Autowired
+	private UserService userService;  // Injection du service utilisateur
+	 //convertion auto
+	@Bean
+	public ModelMapper modelMapper() {
+	// Une seule instance de ModelMapper partagée dans toute l'application
+	return new ModelMapper();
+	}
+	// ============================================================
+	// Initialisation des utilisateurs et rôles
+	// ============================================================
+	// @PostConstruct : cette méthode est appelée UNE SEULE FOIS après que
+	// Spring a créé et injecté tous les beans de HotelsApplication
+	// C'est l'endroit idéal pour insérer des données initiales.
+	// ============================================================
+	
+	// ⚠️ COMMENTÉ APRÈS PREMIER DÉMARRAGE RÉUSSI ⚠️
+	/*
+	@PostConstruct
+	void init_users() {
+		
+		// IMPORTANT : commente ce bloc après le PREMIER démarrage réussi !
+		// Sinon à chaque redémarrage les users seront supprimés et recréés.
+		
+		// Supprime d'abord les anciennes données (pour éviter les doublons)
+		userService.deleteAllUsers();
+		userService.deleteAllRoles();
+		
+		// Note : deleteAllUsers() supprime d'abord les entrées de user_role
+		// grâce à CascadeType.ALL sur la relation @ManyToMany
+		
+		// Crée les rôles (null pour l'ID = auto-incrément)
+		userService.addRole(new Role(null, "ADMIN"));
+		userService.addRole(new Role(null, "AGENT"));
+		userService.addRole(new Role(null, "USER"));
+		
+		// Crée les utilisateurs (le mot de passe sera haché par saveUser())
+		userService.saveUser(new User(null, "admin", "123", true, null));
+		userService.saveUser(new User(null, "agent", "123", true, null));
+		userService.saveUser(new User(null, "user1", "123", true, null));
+		
+		// Assigne les rôles
+		userService.addRoleToUser("admin", "ADMIN");
+		userService.addRoleToUser("agent", "AGENT");
+		userService.addRoleToUser("agent", "USER");
+		userService.addRoleToUser("user1", "USER");
+	}
+	*/
+	
+	@Override
+	public void run(String... args) throws Exception {
+		// Ton code existant pour les hôtels...
+		if (hotelService.getAllHotels().isEmpty()) {
+			System.out.println("=== CRÉATION DES HÔTELS DE DÉMONSTRATION ===");
+			// Création des hôtels de démonstration...
+		}
+	}
 
-    @Autowired
-    HotelService hotelService;
-
-    @Autowired
-    TypeHotelRepository typeHotelRepository;
-
-    public static void main(String[] args) {
-        SpringApplication.run(HotelsApplication.class, args);
-    }
-
-    @Override
-    public void run(String... args) throws Exception {
-        if (hotelService.getAllHotels().isEmpty()) {
-
-            TypeHotel luxe       = typeHotelRepository.findById(1L).orElse(null);
-            TypeHotel economique = typeHotelRepository.findById(2L).orElse(null);
-            TypeHotel resort     = typeHotelRepository.findById(3L).orElse(null);
-            TypeHotel affaires   = typeHotelRepository.findById(4L).orElse(null);
-            TypeHotel boutique   = typeHotelRepository.findById(5L).orElse(null);
-
-            Hotel h1 = new Hotel("Neira Boutique Hotel & Spa", "Sidi Bousaid", 373.0, 4);
-            h1.setTypeHotel(boutique);
-            hotelService.saveHotel(h1);
-
-            Hotel h2 = new Hotel("TUI BLUE Manar", "Hammamet", 1054.0, 5);
-            h2.setTypeHotel(resort);
-            hotelService.saveHotel(h2);
-
-            Hotel h3 = new Hotel("Hotel Marhaba", "Sousse", 150.0, 4);
-            h3.setTypeHotel(economique);
-            hotelService.saveHotel(h3);
-
-            Hotel h4 = new Hotel("Hotel Riu", "Tunis", 200.0, 5);
-            h4.setTypeHotel(resort);
-            hotelService.saveHotel(h4);
-
-            Hotel h5 = new Hotel("Hotel Paradise", "Djerba", 180.0, 4);
-            h5.setTypeHotel(economique);
-            hotelService.saveHotel(h5);
-
-            Hotel h6 = new Hotel("Hotel Royal", "Hammamet", 90.0, 3);
-            h6.setTypeHotel(affaires);
-            hotelService.saveHotel(h6);
-
-            Hotel h7 = new Hotel("Royal Azur Thalassa", "Hammamet", 1165.0, 5);
-            h7.setTypeHotel(resort);
-            hotelService.saveHotel(h7);
-
-            Hotel h8 = new Hotel("Dar El Medina", "Tunis", 380.0, 4);
-            h8.setTypeHotel(boutique);
-            hotelService.saveHotel(h8);
-        }
-    }
+	public static void main(String[] args) {
+		SpringApplication.run(HotelsApplication.class, args);
+	}
 }

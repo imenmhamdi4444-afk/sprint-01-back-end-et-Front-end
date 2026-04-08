@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6" >
+
 <link rel="stylesheet" type="text/css"
       href="webjars/bootstrap/4.3.1/css/bootstrap.min.css" />
 <head>
@@ -33,12 +35,23 @@
                     <td th:text="${h.etoiles}"></td>
                     <td th:if="${!#strings.isEmpty(h.typeHotel)}" th:text="${h.typeHotel.nomType}"></td>
                     <td th:if="${#strings.isEmpty(h.typeHotel)}" th:text="'Pas de Type'"></td>
-					<td>
-					    <a class="btn btn-success"
-					       th:href="@{modifierHotel(id=${h.idHotel},page=${currentPage},size=${size})}">Editer</a>
-					    <a class="btn btn-danger"
-					       onclick="return confirm('Etes-vous sûr ?')"
-					       th:href="@{supprimerHotel(id=${h.idHotel},page=${currentPage},size=${size})}">Supprimer</a>
+					<!-- sec:authorize="hasAuthority('ADMIN')" → visible seulement pour ADMIN -->
+					<td sec:authorize="hasAuthority('ADMIN')">
+					<a class="btn btn-danger btn-sm"
+					onclick="return confirm('Êtes-vous sûr ?')"
+					th:href="@{/supprimerHotel(id=${h.idHotel},
+					page=${currentPage},
+					size=${size})}">
+					Supprimer
+					</a>
+					</td>
+					<td sec:authorize="hasAuthority('ADMIN')">
+					<a class="btn btn-warning btn-sm"
+					th:href="@{/modifierHotel(id=${h.idHotel},
+					page=${currentPage},
+					size=${size})}">
+					Editer
+					</a>
 					</td>
                 </tr>
             </table>
@@ -54,3 +67,4 @@
 </div>
 </body>
 </html>
+

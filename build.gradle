@@ -28,6 +28,23 @@ dependencies {
     implementation 'org.webjars:jquery:3.5.1'
     implementation 'org.projectlombok:lombok'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    // Spring Security : active tout le système de sécurité
+// Dès l'ajout, Spring bloque TOUT et affiche un login
+implementation 'org.springframework.boot:spring-boot-starter-security'
+// Permet à Thymeleaf (HTML) de communiquer avec Spring Security
+// Ex : afficher le nom de l'utilisateur, cacher boutons selon le rôle
+implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+// Bootstrap via WebJars : CSS pour les pages login, accessDenied, etc.
+// Accessible via /webjars/bootstrap/4.3.1/css/bootstrap.min.css
+implementation 'org.webjars:bootstrap:4.3.1'
+implementation 'org.webjars:jquery:3.4.1'
+
+
+// ModelMapper : copie automatique entre entité et DTO
+implementation 'org.modelmapper:modelmapper:3.0.0'
+    
+    
+    
     annotationProcessor 'org.projectlombok:lombok'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     runtimeOnly 'com.mysql:mysql-connector-j'
